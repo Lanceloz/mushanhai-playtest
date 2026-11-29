@@ -58,7 +58,7 @@
     </div>
   </div>
   <div class="toolbar">
-    <div>操作：WASD 移动 · 鼠标左键普攻（可长按连发）· Z / 右键 放技能 · Q 切剑/枪 · 空格闪避 · B 装配 · E 交互</div>
+    <div>操作：WASD 移动 · 鼠标左键普攻（可长按连发）· Tab 切换近战/远程 · Z / 右键 放技能 · 空格闪避 · B 装配 · E 交互</div>
     <button class="btn" id="fullscreen-btn" type="button">全屏体验</button>
   </div>
   <script src="Build/牧山海_网页试玩版.loader.js"></script>
@@ -69,6 +69,12 @@
     const sub = document.getElementById('loading-sub');
     const fsBtn = document.getElementById('fullscreen-btn');
     let gameInstance = null;
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab' || e.key === 'Alt') {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     createUnityInstance(canvas, {
       dataUrl: "Build/牧山海_网页试玩版.data.unityweb",
