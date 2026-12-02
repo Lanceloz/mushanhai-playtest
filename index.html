@@ -15,7 +15,7 @@
       overflow: hidden;
     }
     .shell {
-      width: min(96vw, calc((100vh - 76px) * 16 / 9));
+      width: min(98vw, calc((100vh - 44px) * 16 / 9));
       aspect-ratio: 16 / 9;
       position: relative;
       background: #12191d;
@@ -36,10 +36,10 @@
     .bar-wrap { width: min(360px, 72%); height: 10px; background: #223038; border-radius: 99px; overflow: hidden; }
     #bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #52b788, #f4c95d); transition: width .15s ease; }
     .toolbar {
-      width: min(96vw, calc((100vh - 76px) * 16 / 9));
-      margin-top: 10px;
+      width: min(98vw, calc((100vh - 44px) * 16 / 9));
+      margin-top: 6px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      font-size: 13px; color: #b7c4cc;
+      font-size: 12px; color: #b7c4cc;
     }
     .btn {
       border: 1px solid #3c4f59; background: #1b272e; color: #f4ead2;
@@ -61,7 +61,7 @@
     <div>操作：WASD 移动 · 鼠标左键普攻（可长按连发）· Tab 切换近战/远程 · Z / 右键 放技能 · 空格闪避 · B 装配 · E 交互</div>
     <button class="btn" id="fullscreen-btn" type="button">全屏体验</button>
   </div>
-  <script src="Build/牧山海_网页试玩版.loader.js?v=1796005488"></script>
+  <script src="Build/牧山海_网页试玩版.loader.js?v=1796214104"></script>
   <script>
     const canvas = document.getElementById('unity-canvas');
     const cover = document.getElementById('loading-cover');
@@ -77,14 +77,15 @@
     }, { passive: false });
 
     createUnityInstance(canvas, {
-      dataUrl: "Build/牧山海_网页试玩版.data.unityweb?v=1796005488",
-      frameworkUrl: "Build/牧山海_网页试玩版.framework.js.unityweb?v=1796005488",
-      codeUrl: "Build/牧山海_网页试玩版.wasm.unityweb?v=1796005488",
+      dataUrl: "Build/牧山海_网页试玩版.data.unityweb?v=1796214104",
+      frameworkUrl: "Build/牧山海_网页试玩版.framework.js.unityweb?v=1796214104",
+      codeUrl: "Build/牧山海_网页试玩版.wasm.unityweb?v=1796214104",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "牧山海项目组",
       productName: "牧山海",
       productVersion: "0.2.8",
-      matchWebGLToCanvasSize: true
+      matchWebGLToCanvasSize: true,
+      devicePixelRatio: Math.max(2, Math.min(window.devicePixelRatio || 2, 3))
     }, (progress) => {
       const pct = Math.round(progress * 100);
       fill.style.width = pct + '%';
