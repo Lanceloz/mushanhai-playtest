@@ -27,14 +27,15 @@
     #unity-canvas { width: 100%; height: 100%; display: block; outline: none; background: #10171b; }
     #loading-cover {
       position: absolute; inset: 0;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
       background: radial-gradient(circle at 50% 42%, #19242a 0%, #0d1316 100%);
       z-index: 10;
     }
     #loading-title { font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #f6dc9c; }
-    #loading-sub { font-size: 14px; color: #b7c4cc; }
-    .bar-wrap { width: min(360px, 72%); height: 10px; background: #223038; border-radius: 99px; overflow: hidden; }
-    #bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #52b788, #f4c95d); transition: width .15s ease; }
+    #loading-sub { font-size: 14px; color: #d5dfe4; text-align: center; padding: 0 16px; }
+    #loading-tip { font-size: 12px; color: #7e939e; }
+    .bar-wrap { width: min(380px, 76%); height: 10px; background: #223038; border-radius: 99px; overflow: hidden; }
+    #bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #52b788, #f4c95d); transition: width .12s ease; }
     .toolbar {
       width: min(98vw, calc((100vh - 44px) * 16 / 9));
       margin-top: 6px;
@@ -54,53 +55,328 @@
     <div id="loading-cover">
       <div id="loading-title">牧 山 海 · 招 摇 试 玩</div>
       <div class="bar-wrap"><div id="bar-fill"></div></div>
-      <div id="loading-sub">正在加载山海试玩资源… 0%</div>
+      <div id="loading-sub">正在测速匹配最快加速通道…</div>
+      <div id="loading-tip">已启用分片并发与断点续传，中途刷新不丢进度</div>
     </div>
   </div>
   <div class="toolbar">
     <div>操作：WASD 移动 · 左键按序释放技能（冷却/缺蓝转末槽普攻，可长按）· 滚轮 / Tab 切换枪剑 · R 破煞爆发 · 空格闪避 · B 装配 · E 交互</div>
     <button class="btn" id="fullscreen-btn" type="button">全屏体验</button>
   </div>
-  <script src="Build/牧山海_网页试玩版.loader.js?v=1796292939"></script>
   <script>
-    const canvas = document.getElementById('unity-canvas');
-    const cover = document.getElementById('loading-cover');
-    const fill = document.getElementById('bar-fill');
-    const sub = document.getElementById('loading-sub');
-    const fsBtn = document.getElementById('fullscreen-btn');
-    let gameInstance = null;
+    (function () {
+      const BUILD_VER = "1796304932";
+      const CDN_BASES = /*__CDN_BASES__*/["./"];
+      const CACHE_NAME = "msh-webgl-chunks-v2";
+      const canvas = document.getElementById('unity-canvas');
+      const cover = document.getElementById('loading-cover');
+      const fill = document.getElementById('bar-fill');
+      const sub = document.getElementById('loading-sub');
+      const tip = document.getElementById('loading-tip');
+      const fsBtn = document.getElementById('fullscreen-btn');
+      let gameInstance = null;
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab' || e.key === 'Alt') {
-        e.preventDefault();
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' || e.key === 'Alt') e.preventDefault();
+      }, { passive: false });
+
+      fsBtn.addEventListener('click', () => {
+        if (gameInstance) gameInstance.SetFullscreen(1);
+      });
+
+      try {
+        if (window.indexedDB) window.indexedDB.deleteDatabase('UnityCache');
+      } catch (_) {}
+
+      function setProgress(pct, text, hint) {
+        const clamped = Math.max(0, Math.min(100, pct));
+        fill.style.width = clamped.toFixed(1) + '%';
+        if (text) sub.textContent = text;
+        if (hint) tip.textContent = hint;
       }
-    }, { passive: false });
 
-    createUnityInstance(canvas, {
-      dataUrl: "Build/牧山海_网页试玩版.data.unityweb?v=1796292939",
-      frameworkUrl: "Build/牧山海_网页试玩版.framework.js.unityweb?v=1796292939",
-      codeUrl: "Build/牧山海_网页试玩版.wasm.unityweb?v=1796292939",
-      streamingAssetsUrl: "StreamingAssets",
-      companyName: "牧山海项目组",
-      productName: "牧山海",
-      productVersion: "0.2.8",
-      matchWebGLToCanvasSize: true,
-      devicePixelRatio: Math.max(2, Math.min(window.devicePixelRatio || 2, 3))
-    }, (progress) => {
-      const pct = Math.round(progress * 100);
-      fill.style.width = pct + '%';
-      sub.textContent = '正在加载山海试玩资源… ' + pct + '%';
-    }).then((instance) => {
-      gameInstance = instance;
-      cover.style.display = 'none';
-      canvas.focus();
-    }).catch((err) => {
-      sub.textContent = '加载失败，请刷新重试：' + err;
-    });
+      function isLocalHost() {
+        return location.protocol === 'file:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+      }
 
-    fsBtn.addEventListener('click', () => {
-      if (gameInstance) gameInstance.SetFullscreen(1);
-    });
+      function withTimeout(promise, ms) {
+        return new Promise((resolve, reject) => {
+          let done = false;
+          const t = setTimeout(() => {
+            if (!done) { done = true; reject(new Error('timeout_' + ms)); }
+          }, ms);
+          promise.then((v) => { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+            (e) => { if (!done) { done = true; clearTimeout(t); reject(e); } });
+        });
+      }
+
+      async function safeOpenCache() {
+        if (!('caches' in window)) return null;
+        try { return await withTimeout(caches.open(CACHE_NAME), 1500); }
+        catch (_) { return null; }
+      }
+
+      async function cacheRead(cache, relPath, expectedSize) {
+        if (!cache) return null;
+        try {
+          const resp = await withTimeout(cache.match(relPath), 1200);
+          if (!resp) return null;
+          const buf = await withTimeout(resp.arrayBuffer(), 1500);
+          if (buf.byteLength !== expectedSize) return null;
+          return new Uint8Array(buf);
+        } catch (_) { return null; }
+      }
+
+      function cacheWrite(cache, relPath, bytes) {
+        if (!cache) return;
+        try {
+          const resp = new Response(bytes, { headers: { 'Content-Type': 'application/octet-stream' } });
+          cache.put(relPath, resp).catch(() => {});
+        } catch (_) {}
+      }
+
+      async function pruneOldCache(cache, validPaths) {
+        if (!cache) return;
+        try {
+          const keys = await cache.keys();
+          for (const req of keys) {
+            const pathname = new URL(req.url).pathname;
+            let keep = false;
+            for (const vp of validPaths) {
+              if (pathname.endsWith('/' + vp) || pathname.endsWith(vp)) { keep = true; break; }
+            }
+            if (!keep) cache.delete(req).catch(() => {});
+          }
+        } catch (_) {}
+      }
+
+      async function fetchJsonWithTimeout(url, timeoutMs) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } finally { clearTimeout(t); }
+      }
+
+      async function probeBestRoutes(bases) {
+        if (bases.length <= 1) return { bases: bases.slice(), manifest: await fetchJsonWithTimeout(bases[0] + 'Build/manifest.json?v=' + BUILD_VER, 8000) };
+        const t0 = performance.now();
+        const results = await Promise.all(bases.map(async (b, idx) => {
+          try {
+            const m = await fetchJsonWithTimeout(b + 'Build/manifest.json?v=' + BUILD_VER, 4000);
+            if (!m || !m.files || !Array.isArray(m.files.data)) throw new Error('bad manifest');
+            return { ok: true, base: b, manifest: m, rtt: performance.now() - t0, idx };
+          } catch (_) {
+            return { ok: false, base: b, manifest: null, rtt: 999999 + idx, idx };
+          }
+        }));
+        const good = results.filter(r => r.ok).sort((a, b) => a.rtt - b.rtt);
+        if (good.length === 0) {
+          const fallbackManifest = await fetchJsonWithTimeout('./Build/manifest.json?v=' + BUILD_VER, 10000);
+          return { bases: bases.slice(), manifest: fallbackManifest };
+        }
+        const ordered = good.map(r => r.base);
+        for (const b of bases) {
+          if (!ordered.includes(b)) ordered.push(b);
+        }
+        return { bases: ordered, manifest: good[0].manifest };
+      }
+
+      function loadScriptSequential(relPath, bases) {
+        return new Promise(async (resolve, reject) => {
+          for (const b of bases) {
+            try {
+              await new Promise((res, rej) => {
+                const s = document.createElement('script');
+                const timer = setTimeout(() => { s.remove(); rej(new Error('script timeout')); }, 8000);
+                s.src = b + relPath + '?v=' + BUILD_VER;
+                s.onload = () => { clearTimeout(timer); res(); };
+                s.onerror = () => { clearTimeout(timer); s.remove(); rej(new Error('script error')); };
+                document.head.appendChild(s);
+              });
+              return resolve();
+            } catch (_) {}
+          }
+          reject(new Error('无法加载引擎引导脚本'));
+        });
+      }
+
+      async function fetchChunkWithStallTimeout(url, expectedSize, onDelta) {
+        const ctrl = new AbortController();
+        let stallTimer = setTimeout(() => ctrl.abort(), 7500);
+        const resetStall = () => {
+          clearTimeout(stallTimer);
+          stallTimer = setTimeout(() => ctrl.abort(), 7500);
+        };
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          if (!res.body || !res.body.getReader) {
+            const buf = new Uint8Array(await res.arrayBuffer());
+            resetStall();
+            if (buf.byteLength !== expectedSize) throw new Error('size mismatch');
+            onDelta(buf.byteLength);
+            return buf;
+          }
+          const reader = res.body.getReader();
+          const out = new Uint8Array(expectedSize);
+          let offset = 0;
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            resetStall();
+            if (offset + value.byteLength > expectedSize) throw new Error('overflow');
+            out.set(value, offset);
+            offset += value.byteLength;
+            onDelta(value.byteLength);
+          }
+          if (offset !== expectedSize) throw new Error('truncated ' + offset + '/' + expectedSize);
+          return out;
+        } finally { clearTimeout(stallTimer); }
+      }
+
+      function encodeLabel(base) {
+        if (base === './') return '主站通道';
+        if (base.includes('gcore.')) return '高速节点 A';
+        if (base.includes('testingcf.')) return '高速节点 B';
+        return '全球加速节点';
+      }
+
+      async function boot() {
+        const bases = isLocalHost() ? ['./'] : CDN_BASES;
+        const routeInfo = await probeBestRoutes(bases);
+        const orderedBases = routeInfo.bases;
+        const manifest = routeInfo.manifest;
+        const totalBytes = manifest.totalBytes;
+        const totalMB = (totalBytes / (1024 * 1024)).toFixed(1);
+        const routeName = encodeLabel(orderedBases[0]);
+
+        const scriptTask = loadScriptSequential(manifest.loader, orderedBases);
+        const cache = await safeOpenCache();
+
+        const groups = ['framework', 'code', 'data'];
+        const tasks = [];
+        const outputs = { framework: [], code: [], data: [] };
+        const validSet = new Set();
+
+        for (const g of groups) {
+          const list = manifest.files[g];
+          outputs[g] = new Array(list.length);
+          for (let i = 0; i < list.length; i++) {
+            validSet.add(list[i].path);
+            tasks.push({ group: g, index: i, path: list[i].path, size: list[i].size });
+          }
+        }
+
+        let doneBytes = 0;
+        const inFlight = new Array(tasks.length).fill(0);
+        const pending = [];
+
+        const refreshBar = () => {
+          let inflightSum = 0;
+          for (let k = 0; k < inFlight.length; k++) inflightSum += inFlight[k];
+          const cur = Math.min(totalBytes, doneBytes + inflightSum);
+          const pct = Math.min(86, Math.round((cur / totalBytes) * 86));
+          const curMB = (cur / (1024 * 1024)).toFixed(1);
+          setProgress(pct, `正在高速加载试玩资源… ${pct}%（${curMB} / ${totalMB} MB · ${routeName}）`);
+        };
+
+        for (let tIdx = 0; tIdx < tasks.length; tIdx++) {
+          const tk = tasks[tIdx];
+          const cachedBytes = await cacheRead(cache, tk.path, tk.size);
+          if (cachedBytes) {
+            outputs[tk.group][tk.index] = cachedBytes;
+            doneBytes += tk.size;
+          } else {
+            pending.push({ tk, tIdx });
+          }
+        }
+        refreshBar();
+
+        let cursor = 0;
+        const concurrency = Math.min(6, Math.max(1, pending.length));
+        async function worker() {
+          while (cursor < pending.length) {
+            const job = pending[cursor++];
+            const { tk, tIdx } = job;
+            let bytes = null;
+            let lastErr = null;
+            const maxAttempts = orderedBases.length * 2;
+            for (let attempt = 0; attempt < maxAttempts; attempt++) {
+              const base = orderedBases[attempt % orderedBases.length];
+              inFlight[tIdx] = 0;
+              try {
+                bytes = await fetchChunkWithStallTimeout(base + tk.path, tk.size, (delta) => {
+                  inFlight[tIdx] += delta;
+                  refreshBar();
+                });
+                break;
+              } catch (err) {
+                lastErr = err;
+                inFlight[tIdx] = 0;
+                refreshBar();
+              }
+            }
+            if (!bytes) throw (lastErr || new Error('分片下载失败: ' + tk.path));
+            inFlight[tIdx] = 0;
+            doneBytes += tk.size;
+            outputs[tk.group][tk.index] = bytes;
+            cacheWrite(cache, tk.path, bytes);
+            refreshBar();
+          }
+        }
+
+        await Promise.all([scriptTask, ...Array.from({ length: concurrency }, () => worker())]);
+        pruneOldCache(cache, validSet);
+
+        setProgress(87, '资源已就绪，正在解压并唤醒山海世界… 87%', '首次解压约需数秒，请稍候');
+        const fwBlobUrl = URL.createObjectURL(new Blob(outputs.framework, { type: 'application/javascript' }));
+        const codeBlobUrl = URL.createObjectURL(new Blob(outputs.code, { type: 'application/wasm' }));
+        const dataBlobUrl = URL.createObjectURL(new Blob(outputs.data, { type: 'application/octet-stream' }));
+
+        let fakePct = 87;
+        const smoothTimer = setInterval(() => {
+          if (fakePct < 98) {
+            fakePct += 0.6;
+            setProgress(fakePct, `正在解压并唤醒山海世界… ${Math.round(fakePct)}%`);
+          }
+        }, 220);
+
+        try {
+          gameInstance = await createUnityInstance(canvas, {
+            dataUrl: dataBlobUrl,
+            frameworkUrl: fwBlobUrl,
+            codeUrl: codeBlobUrl,
+            streamingAssetsUrl: "StreamingAssets",
+            companyName: "",
+            productName: "牧山海",
+            productVersion: "0.2.9",
+            cacheControl: function () { return "no-store"; },
+            matchWebGLToCanvasSize: true,
+            devicePixelRatio: Math.max(1.5, Math.min(window.devicePixelRatio || 2, 2.5))
+          }, (p) => {
+            const merged = Math.max(fakePct, 87 + p * 12);
+            fakePct = merged;
+            setProgress(merged, `正在解压并唤醒山海世界… ${Math.round(merged)}%`);
+          });
+          clearInterval(smoothTimer);
+          setProgress(100, '进入山海世界！');
+          cover.style.display = 'none';
+          canvas.focus();
+        } finally {
+          clearInterval(smoothTimer);
+          URL.revokeObjectURL(fwBlobUrl);
+          URL.revokeObjectURL(codeBlobUrl);
+          URL.revokeObjectURL(dataBlobUrl);
+        }
+      }
+
+      boot().catch((err) => {
+        sub.textContent = '加载遇到网络波动，请刷新页面续传重试：' + (err && err.message ? err.message : err);
+      });
+    })();
   </script>
 </body>
 </html>
