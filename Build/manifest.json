@@ -1,10 +1,10 @@
 {
-  "version": "1796360162",
+  "version": "1796363497",
   "loader": "Build/牧山海_网页试玩版.loader.js",
-  "totalBytes": 16592334,
+  "totalBytes": 16580019,
   "files": {
     "framework": [{"path":"Build/chunks/fw_000_6f81f9ea.bin","size":74828}],
-    "code": [{"path":"Build/chunks/wasm_000_55ffd75b.bin","size":1048576},{"path":"Build/chunks/wasm_001_a9dcebbc.bin","size":1048576},{"path":"Build/chunks/wasm_002_18de704d.bin","size":1048576},{"path":"Build/chunks/wasm_003_6774861e.bin","size":1048576},{"path":"Build/chunks/wasm_004_e4143c1f.bin","size":1048576},{"path":"Build/chunks/wasm_005_afcad112.bin","size":316261}],
-    "data": [{"path":"Build/chunks/data_000_e930ce57.bin","size":1048576},{"path":"Build/chunks/data_001_f790839b.bin","size":1048576},{"path":"Build/chunks/data_002_b924162b.bin","size":1048576},{"path":"Build/chunks/data_003_0cc909ee.bin","size":1048576},{"path":"Build/chunks/data_004_4da3e195.bin","size":1048576},{"path":"Build/chunks/data_005_90311dc2.bin","size":1048576},{"path":"Build/chunks/data_006_7acb576f.bin","size":1048576},{"path":"Build/chunks/data_007_a76afa05.bin","size":1048576},{"path":"Build/chunks/data_008_9135e994.bin","size":1048576},{"path":"Build/chunks/data_009_d7f2ff2b.bin","size":1048576},{"path":"Build/chunks/data_010_db106064.bin","size":472605}]
+    "code": [{"path":"Build/chunks/wasm_000_cca5bf1d.bin","size":1048576},{"path":"Build/chunks/wasm_001_7b035bd1.bin","size":1048576},{"path":"Build/chunks/wasm_002_6fda0515.bin","size":1048576},{"path":"Build/chunks/wasm_003_947945b3.bin","size":1048576},{"path":"Build/chunks/wasm_004_a8ffd338.bin","size":1048576},{"path":"Build/chunks/wasm_005_1aeabaed.bin","size":310909}],
+    "data": [{"path":"Build/chunks/data_000_f6dd32b3.bin","size":1048576},{"path":"Build/chunks/data_001_60a6d858.bin","size":1048576},{"path":"Build/chunks/data_002_8f044e25.bin","size":1048576},{"path":"Build/chunks/data_003_bb1c8d08.bin","size":1048576},{"path":"Build/chunks/data_004_2fb69090.bin","size":1048576},{"path":"Build/chunks/data_005_42ed6e99.bin","size":1048576},{"path":"Build/chunks/data_006_24aca486.bin","size":1048576},{"path":"Build/chunks/data_007_ae38344f.bin","size":1048576},{"path":"Build/chunks/data_008_a65b0d88.bin","size":1048576},{"path":"Build/chunks/data_009_afb8cd31.bin","size":1048576},{"path":"Build/chunks/data_010_22275ddf.bin","size":465642}]
   }
 }
