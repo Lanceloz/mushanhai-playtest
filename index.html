@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>《牧山海》招摇山试玩版</title>
+  <title>《牧山海》非公开版本DEMO</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -31,7 +31,7 @@
       background: radial-gradient(circle at 50% 42%, #19242a 0%, #0d1316 100%);
       z-index: 10;
     }
-    #loading-title { font-size: 26px; font-weight: 700; letter-spacing: 3px; color: #f6dc9c; }
+    #loading-title { font-size: clamp(18px, 2.3vw, 25px); font-weight: 700; letter-spacing: 2px; color: #f6dc9c; text-align: center; padding: 0 18px; line-height: 1.45; }
     #loading-sub { font-size: 14px; color: #d5dfe4; text-align: center; padding: 0 16px; }
     #loading-tip { font-size: 12px; color: #7e939e; }
     .bar-wrap { width: min(380px, 76%); height: 10px; background: #223038; border-radius: 99px; overflow: hidden; }
@@ -53,7 +53,7 @@
   <div class="shell">
     <canvas id="unity-canvas" tabindex="-1"></canvas>
     <div id="loading-cover">
-      <div id="loading-title">牧 山 海 · 招 摇 试 玩</div>
+      <div id="loading-title">且放白鹿青崖间，须行即骑访名山。</div>
       <div class="bar-wrap"><div id="bar-fill"></div></div>
       <div id="loading-sub">正在测速匹配最快加速通道…</div>
       <div id="loading-tip">已启用分片并发与断点续传，中途刷新不丢进度</div>
@@ -65,8 +65,8 @@
   </div>
   <script>
     (function () {
-      const BUILD_VER = "1796373836";
-      const CDN_BASES = ["https://gcore.jsdelivr.net/gh/Lanceloz/mushanhai-playtest@b87efd99b636dff9d3ca7eb96b87057cdbac6195/","https://testingcf.jsdelivr.net/gh/Lanceloz/mushanhai-playtest@b87efd99b636dff9d3ca7eb96b87057cdbac6195/","https://cdn.jsdelivr.net/gh/Lanceloz/mushanhai-playtest@b87efd99b636dff9d3ca7eb96b87057cdbac6195/","./"];
+      const BUILD_VER = "1796376899";
+      const CDN_BASES = /*__CDN_BASES__*/["./"];
       const CACHE_NAME = "msh-webgl-chunks-v2";
       const canvas = document.getElementById('unity-canvas');
       const cover = document.getElementById('loading-cover');
@@ -280,7 +280,7 @@
           const cur = Math.min(totalBytes, doneBytes + inflightSum);
           const pct = Math.min(86, Math.round((cur / totalBytes) * 86));
           const curMB = (cur / (1024 * 1024)).toFixed(1);
-          setProgress(pct, `正在高速加载试玩资源… ${pct}%（${curMB} / ${totalMB} MB · ${routeName}）`);
+          setProgress(pct, `正在高速加载资源… ${pct}%（${curMB} / ${totalMB} MB · ${routeName}）`);
         };
 
         for (let tIdx = 0; tIdx < tasks.length; tIdx++) {
