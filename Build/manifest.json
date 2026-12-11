@@ -1,10 +1,10 @@
 {
-  "version": "1796973897",
+  "version": "1796974375",
   "loader": "Build/牧山海_网页试玩版.loader.js",
-  "totalBytes": 16569423,
+  "totalBytes": 16568930,
   "files": {
     "framework": [{"path":"Build/chunks/fw_000_ad8444ae.bin","size":74854}],
     "code": [{"path":"Build/chunks/wasm_000_78d9ed4a.bin","size":1048576},{"path":"Build/chunks/wasm_001_4be648ef.bin","size":1048576},{"path":"Build/chunks/wasm_002_baf85ea4.bin","size":1048576},{"path":"Build/chunks/wasm_003_19c41c7c.bin","size":1048576},{"path":"Build/chunks/wasm_004_fef52105.bin","size":1048576},{"path":"Build/chunks/wasm_005_f8f1ec80.bin","size":351727}],
-    "data": [{"path":"Build/chunks/data_000_83374e31.bin","size":1048576},{"path":"Build/chunks/data_001_1c9dd105.bin","size":1048576},{"path":"Build/chunks/data_002_b3d30b50.bin","size":1048576},{"path":"Build/chunks/data_003_3cd83d38.bin","size":1048576},{"path":"Build/chunks/data_004_6c7e2d9a.bin","size":1048576},{"path":"Build/chunks/data_005_61a045cd.bin","size":1048576},{"path":"Build/chunks/data_006_96ddd8e9.bin","size":1048576},{"path":"Build/chunks/data_007_fe979fc5.bin","size":1048576},{"path":"Build/chunks/data_008_f0cfc746.bin","size":1048576},{"path":"Build/chunks/data_009_ef31a7f7.bin","size":1048576},{"path":"Build/chunks/data_010_e5a23074.bin","size":414202}]
+    "data": [{"path":"Build/chunks/data_000_f13e9060.bin","size":1048576},{"path":"Build/chunks/data_001_4f620671.bin","size":1048576},{"path":"Build/chunks/data_002_31c0bc42.bin","size":1048576},{"path":"Build/chunks/data_003_025f5fd6.bin","size":1048576},{"path":"Build/chunks/data_004_8c26da07.bin","size":1048576},{"path":"Build/chunks/data_005_2aaf9985.bin","size":1048576},{"path":"Build/chunks/data_006_724460c7.bin","size":1048576},{"path":"Build/chunks/data_007_bb23a100.bin","size":1048576},{"path":"Build/chunks/data_008_06f37211.bin","size":1048576},{"path":"Build/chunks/data_009_085f633a.bin","size":1048576},{"path":"Build/chunks/data_010_3efb02da.bin","size":413709}]
   }
 }
