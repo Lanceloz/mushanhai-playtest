@@ -2,10 +2,16 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>《牧山海》非公开版本DEMO</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+    }
     html, body {
       width: 100%; height: 100%;
       background: #0d1215;
@@ -13,6 +19,11 @@
       font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       overflow: hidden;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      overscroll-behavior: none;
     }
     .shell {
       width: min(98vw, calc((100vh - 44px) * 16 / 9));
@@ -23,17 +34,28 @@
       border-radius: 10px;
       overflow: hidden;
       box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6);
+      touch-action: none;
+      user-select: none;
     }
-    #unity-canvas { width: 100%; height: 100%; display: block; outline: none; background: #10171b; }
+    #unity-canvas {
+      width: 100%; height: 100%;
+      display: block; outline: none;
+      background: #10171b;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
     #loading-cover {
       position: absolute; inset: 0;
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      padding: env(safe-area-inset-top, 12px) env(safe-area-inset-right, 16px) env(safe-area-inset-bottom, 12px) env(safe-area-inset-left, 16px);
       background: radial-gradient(circle at 50% 42%, #19242a 0%, #0d1316 100%);
       z-index: 10;
     }
     #loading-title { font-size: clamp(18px, 2.3vw, 25px); font-weight: 700; letter-spacing: 2px; color: #f6dc9c; text-align: center; padding: 0 18px; line-height: 1.45; }
     #loading-sub { font-size: 14px; color: #d5dfe4; text-align: center; padding: 0 16px; }
-    #loading-tip { font-size: 12px; color: #7e939e; }
+    #loading-tip { font-size: 12px; color: #7e939e; text-align: center; padding: 0 16px; }
     .bar-wrap { width: min(380px, 76%); height: 10px; background: #223038; border-radius: 99px; overflow: hidden; }
     #bar-fill { width: 0%; height: 100%; background: linear-gradient(90deg, #52b788, #f4c95d); transition: width .12s ease; }
     .toolbar {
@@ -47,6 +69,79 @@
       padding: 6px 14px; border-radius: 6px; cursor: pointer; font-size: 13px;
     }
     .btn:hover { background: #253640; }
+    html.is-mobile, html.is-mobile body {
+      width: 100vw;
+      height: 100dvh;
+      min-height: 100dvh;
+      padding: 0;
+    }
+    html.is-mobile .shell {
+      width: 100vw;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      aspect-ratio: auto;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+    }
+    html.is-mobile .toolbar { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      html:not(.force-desktop), html:not(.force-desktop) body {
+        width: 100vw;
+        height: 100dvh;
+      }
+      html:not(.force-desktop) .shell {
+        width: 100vw;
+        height: 100dvh;
+        aspect-ratio: auto;
+        border: none;
+        border-radius: 0;
+        box-shadow: none;
+      }
+      html:not(.force-desktop) .toolbar { display: none; }
+    }
+    #portrait-guard {
+      position: fixed; inset: 0;
+      display: none;
+      flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+      background: radial-gradient(circle at 50% 42%, rgba(25, 36, 42, 0.98) 0%, rgba(11, 16, 19, 0.99) 100%);
+      z-index: 9999;
+      text-align: center;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    #portrait-guard.visible { display: flex; }
+    .pg-card {
+      max-width: 340px;
+      padding: 28px 24px;
+      border-radius: 14px;
+      border: 1px solid rgba(218, 179, 98, 0.55);
+      background: rgba(18, 26, 31, 0.94);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(218, 179, 98, 0.08);
+      display: flex; flex-direction: column; align-items: center; gap: 14px;
+    }
+    .pg-icon {
+      width: 58px; height: 36px;
+      border: 2px solid #f4c95d; border-radius: 7px;
+      position: relative;
+      margin: 6px 0;
+      animation: pg-tilt 2.2s ease-in-out infinite;
+    }
+    .pg-icon::after {
+      content: ""; position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
+      width: 4px; height: 12px; border-radius: 2px; background: #f4c95d;
+    }
+    @keyframes pg-tilt {
+      0%, 20% { transform: rotate(-90deg); }
+      55%, 85% { transform: rotate(0deg); }
+      100% { transform: rotate(-90deg); }
+    }
+    .pg-title { font-size: 20px; font-weight: 700; letter-spacing: 2px; color: #f6dc9c; }
+    .pg-sub { font-size: 13px; line-height: 1.65; color: #c7d4db; }
   </style>
 </head>
 <body oncontextmenu="return false">
@@ -59,14 +154,21 @@
       <div id="loading-tip">已启用分片并发与断点续传，中途刷新不丢进度</div>
     </div>
   </div>
+  <div id="portrait-guard" aria-hidden="true">
+    <div class="pg-card">
+      <div class="pg-icon"></div>
+      <div class="pg-title">请横屏游玩《牧山海》</div>
+      <div class="pg-sub">横置设备即可开启山海试炼，当前画面与进度将自动保留。</div>
+    </div>
+  </div>
   <div class="toolbar">
     <div>操作：WASD 移动 · 左键按序释放技能（冷却/缺蓝转末槽普攻，可长按）· 1 / H 喝血瓶 · 滚轮 / Tab 切换枪剑 · R 破煞爆发 · 空格闪避 · B 装配 · E 交互 · F9 菜鸡作者锁血</div>
     <button class="btn" id="fullscreen-btn" type="button">全屏体验</button>
   </div>
   <script>
     (function () {
-      const BUILD_VER = "1796979184";
-      const CDN_BASES = ["https://gcore.jsdelivr.net/gh/Lanceloz/mushanhai-playtest@1afb2c62a7855e0451b0da97407da0344beab51c/","https://testingcf.jsdelivr.net/gh/Lanceloz/mushanhai-playtest@1afb2c62a7855e0451b0da97407da0344beab51c/","https://cdn.jsdelivr.net/gh/Lanceloz/mushanhai-playtest@1afb2c62a7855e0451b0da97407da0344beab51c/","./"];
+      const BUILD_VER = "1796989798";
+      const CDN_BASES = /*__CDN_BASES__*/["./"];
       const CACHE_NAME = "msh-webgl-chunks-v2";
       const canvas = document.getElementById('unity-canvas');
       const cover = document.getElementById('loading-cover');
@@ -74,15 +176,65 @@
       const sub = document.getElementById('loading-sub');
       const tip = document.getElementById('loading-tip');
       const fsBtn = document.getElementById('fullscreen-btn');
+      const portraitGuard = document.getElementById('portrait-guard');
       let gameInstance = null;
+
+      const urlParams = new URLSearchParams(window.location.search);
+      const mobileParam = urlParams.get('mobile');
+      if (mobileParam === '1' || mobileParam === 'true') window.__SHJ_FORCE_MOBILE = true;
+      else if (mobileParam === '0' || mobileParam === 'false') window.__SHJ_FORCE_MOBILE = false;
+
+      const isTouchDevice = (mobileParam === '1' || mobileParam === 'true') ||
+        (mobileParam !== '0' && mobileParam !== 'false' && (
+          /Android|iPhone|iPad|iPod|HarmonyOS|Mobile|MicroMessenger|ToutiaoMicroApp/i.test(navigator.userAgent) ||
+          (navigator.maxTouchPoints > 0 && window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+        ));
+      window.__SHJ_IS_MOBILE__ = !!isTouchDevice;
+      if (isTouchDevice) {
+        document.documentElement.classList.add('is-mobile');
+      } else if (mobileParam === '0' || mobileParam === 'false') {
+        document.documentElement.classList.add('force-desktop');
+      }
+
+      function syncSafeAreaNorm() {
+        try {
+          const cs = getComputedStyle(document.documentElement);
+          const vw = window.innerWidth || 1;
+          const vh = window.innerHeight || 1;
+          const px = (name) => parseFloat(cs.getPropertyValue(name)) || 0;
+          window.__SHJ_SAFE_AREA_NORM = {
+            left: Math.max(0, Math.min(0.25, px('--sal') / vw)),
+            right: Math.max(0, Math.min(0.25, px('--sar') / vw)),
+            top: Math.max(0, Math.min(0.25, px('--sat') / vh)),
+            bottom: Math.max(0, Math.min(0.25, px('--sab') / vh))
+          };
+        } catch (_) {}
+      }
+      syncSafeAreaNorm();
+
+      function updateOrientationGuard() {
+        syncSafeAreaNorm();
+        const vw = window.innerWidth || document.documentElement.clientWidth || 0;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+        const showPortrait = isTouchDevice && vh > vw;
+        if (portraitGuard) {
+          portraitGuard.classList.toggle('visible', showPortrait);
+          portraitGuard.setAttribute('aria-hidden', showPortrait ? 'false' : 'true');
+        }
+      }
+      updateOrientationGuard();
+      window.addEventListener('resize', updateOrientationGuard, { passive: true });
+      window.addEventListener('orientationchange', () => setTimeout(updateOrientationGuard, 80), { passive: true });
 
       window.addEventListener('keydown', (e) => {
         if (e.key === 'Tab' || e.key === 'Alt') e.preventDefault();
       }, { passive: false });
 
-      fsBtn.addEventListener('click', () => {
-        if (gameInstance) gameInstance.SetFullscreen(1);
-      });
+      if (fsBtn) {
+        fsBtn.addEventListener('click', () => {
+          if (gameInstance) gameInstance.SetFullscreen(1);
+        });
+      }
 
       try {
         if (window.indexedDB) window.indexedDB.deleteDatabase('UnityCache');
@@ -355,7 +507,7 @@
             productVersion: "0.2.9",
             cacheControl: function () { return "no-store"; },
             matchWebGLToCanvasSize: true,
-            devicePixelRatio: Math.max(1.5, Math.min(window.devicePixelRatio || 2, 2.5))
+            devicePixelRatio: Math.max(isTouchDevice ? 1.0 : 1.5, Math.min(window.devicePixelRatio || 2, isTouchDevice ? 2.0 : 2.5))
           }, (p) => {
             const merged = Math.max(fakePct, 87 + p * 12);
             fakePct = merged;
